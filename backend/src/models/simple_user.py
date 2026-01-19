@@ -1,0 +1,23 @@
+"""
+Simple User data model for the Todo application.
+"""
+
+from sqlmodel import SQLModel, Field
+from typing import Optional
+import uuid
+from datetime import datetime, timezone
+from sqlalchemy.sql import func
+
+
+def get_utc_now():
+    return datetime.now(timezone.utc)
+
+
+class User(SQLModel, table=True):
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    email: str = Field(unique=True, max_length=255)
+    password_hash: str
+    first_name: Optional[str] = Field(default=None, max_length=100)
+    last_name: Optional[str] = Field(default=None, max_length=100)
+    created_at: datetime = Field(default_factory=get_utc_now)
+    updated_at: datetime = Field(default_factory=get_utc_now, sa_column_kwargs={"onupdate": func.now()})
