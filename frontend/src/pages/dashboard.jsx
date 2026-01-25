@@ -3,6 +3,7 @@ import { useRouter } from 'next/router';
 import ApiService from '../services/api';
 import TodoList from '../components/Todo/TodoList';
 import AddTodo from '../components/Todo/AddTodo';
+import ChatBot from '../components/ChatBot/ChatBot';
 
 export default function DashboardPage() {
   const [todos, setTodos] = useState([]);
@@ -107,28 +108,28 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-900 via-purple-800 to-blue-900">
-      <nav className="bg-white/10 backdrop-blur-md border-b border-white/20">
+    <div className="min-h-screen bg-black">
+      <nav className="bg-gray-900 border-b border-gray-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between h-16">
             <div className="flex">
               <div className="flex-shrink-0 flex items-center">
                 <div className="flex items-center">
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8 text-purple-400 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8 text-indigo-500 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
                   </svg>
-                  <span className="text-xl font-bold text-white">Todo App</span>
+                  <span className="text-xl font-semibold text-white">Todo Pro</span>
                 </div>
               </div>
             </div>
             <div className="flex items-center">
               <div className="ml-3 relative">
-                <div className="text-sm text-white">
+                <div className="text-sm text-gray-300">
                   <span>Welcome, {user?.first_name || user?.email}</span>
                 </div>
                 <button
                   onClick={handleLogout}
-                  className="ml-4 inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg text-white bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500 transition-all duration-200 transform hover:scale-105"
+                  className="ml-4 btn btn-outline"
                 >
                   Logout
                 </button>
@@ -138,17 +139,29 @@ export default function DashboardPage() {
         </div>
       </nav>
 
-      <main className="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
+      <main className="max-w-7xl mx-auto py-8 sm:px-6 lg:px-8">
         <div className="px-4 py-6 sm:px-0">
-          <div className="pb-5 border-b border-white/20 sm:flex sm:items-center sm:justify-between">
-            <h3 className="text-2xl font-bold text-white">My Todos</h3>
+          <div className="pb-6 border-b border-gray-800 sm:flex sm:items-center sm:justify-between">
+            <h1 className="text-3xl font-bold text-white">Dashboard</h1>
           </div>
 
-          <div className="mt-8">
-            <AddTodo onAddTodo={handleAddTodo} />
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mt-8">
+            <div className="card bg-gray-900 border border-gray-800 rounded-xl p-6">
+              <h2 className="text-xl font-semibold text-white mb-4">Add New Task</h2>
+              <AddTodo onAddTodo={handleAddTodo} />
+            </div>
+            <div className="card bg-gray-900 border border-gray-800 rounded-xl p-6">
+              <h2 className="text-xl font-semibold text-white mb-4">AI Task Assistant</h2>
+              <ChatBot
+                onAddTodo={handleAddTodo}
+                onUpdateTodo={handleUpdateTodo}
+                todos={todos}
+              />
+            </div>
           </div>
 
-          <div className="mt-8">
+          <div className="mt-8 card bg-gray-900 border border-gray-800 rounded-xl p-6">
+            <h2 className="text-xl font-semibold text-white mb-6">Your Tasks</h2>
             <TodoList
               todos={todos}
               onUpdateTodo={handleUpdateTodo}
