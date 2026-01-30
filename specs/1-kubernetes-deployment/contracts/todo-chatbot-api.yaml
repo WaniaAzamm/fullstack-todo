@@ -1,0 +1,230 @@
+openapi: 3.0.0
+info:
+  title: Todo Chatbot API
+  description: API for managing todos and chat functionality in the Todo Chatbot application
+  version: 1.0.0
+servers:
+  - url: http://localhost:3000
+    description: Local development server
+  - url: http://backend-service:3000
+    description: Internal Kubernetes service
+paths:
+  /api/todos:
+    get:
+      summary: Get all todo items
+      responses:
+        '200':
+          description: A list of todo items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Todo'
+    post:
+      summary: Create a new todo item
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                text:
+                  type: string
+                  example: "New todo item"
+                  minLength: 1
+                  maxLength: 500
+              required:
+                - text
+      responses:
+        '201':
+          description: Todo item created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Todo'
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/todos/{id}:
+    get:
+      summary: Get a specific todo item
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Todo item retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Todo'
+        '404':
+          description: Todo item not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    put:
+      summary: Update a specific todo item
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TodoUpdate'
+      responses:
+        '200':
+          description: Todo item updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Todo'
+        '404':
+          description: Todo item not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    delete:
+      summary: Delete a specific todo item
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: Todo item deleted successfully
+        '404':
+          description: Todo item not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/chat:
+    post:
+      summary: Send a chat message and receive a response
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                message:
+                  type: string
+                  example: "How can I help you?"
+                  minLength: 1
+              required:
+                - message
+      responses:
+        '200':
+          description: Chat response received
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatResponse'
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/health:
+    get:
+      summary: Health check endpoint
+      responses:
+        '200':
+          description: Health status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthStatus'
+
+components:
+  schemas:
+    Todo:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        text:
+          type: string
+          example: "Learn Kubernetes"
+          minLength: 1
+          maxLength: 500
+        completed:
+          type: boolean
+          example: false
+      required:
+        - id
+        - text
+        - completed
+
+    TodoUpdate:
+      type: object
+      properties:
+        text:
+          type: string
+          example: "Updated todo text"
+          minLength: 1
+          maxLength: 500
+        completed:
+          type: boolean
+          example: true
+
+    ChatResponse:
+      type: object
+      properties:
+        message:
+          type: string
+          example: "Echo: Hello world! - This is a simulated chat response"
+        timestamp:
+          type: string
+          format: date-time
+          example: "2026-01-30T01:23:45.678Z"
+      required:
+        - message
+        - timestamp
+
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+          example: "OK"
+        timestamp:
+          type: string
+          format: date-time
+          example: "2026-01-30T01:23:45.678Z"
+      required:
+        - status
+        - timestamp
+
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+          example: "Error description"
+      required:
+        - error

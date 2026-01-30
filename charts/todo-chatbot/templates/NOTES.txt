@@ -1,0 +1,37 @@
+Thank you for installing {{ .Chart.Name }}.
+
+Your release is named {{ .Release.Name }}.
+
+To learn more about the release, try:
+
+  $ helm status {{ .Release.Name }}
+  $ helm get all {{ .Release.Name }}
+
+The Todo Chatbot application has been deployed with:
+- Frontend: {{ .Values.frontend.replicaCount }} replica(s)
+- Backend: {{ .Values.backend.replicaCount }} replica(s)
+
+{{- if eq .Values.frontend.service.type "NodePort" }}
+Frontend is available at:
+  http://NODE_IP:{{ .Values.frontend.service.nodePort }}
+{{- else if eq .Values.frontend.service.type "LoadBalancer" }}
+Frontend is available externally at:
+  http://{{ .Release.Name }}-frontend:{{ .Values.frontend.service.port }}
+{{- else if eq .Values.frontend.service.type "ClusterIP" }}
+Frontend is available within the cluster at:
+  http://{{ .Release.Name }}-frontend:{{ .Values.frontend.service.port }}
+{{- end }}
+
+Backend API is available within the cluster at:
+  http://{{ .Release.Name }}-backend:{{ .Values.backend.service.port }}/api
+
+{{- if .Values.ingress.enabled }}
+Ingress is enabled. Access the application at:
+{{- range .Values.ingress.hosts }}
+  http://{{ .host }}
+{{- end }}
+{{- end }}
+
+{{- if .Values.backend.healthCheck.enabled }}
+Health check endpoint: /api/health
+{{- end }}
